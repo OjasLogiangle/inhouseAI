@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invi AI - Chat</title>
+  <!-- Use the same 500x500 favicon.png for all sizes -->
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='invoisoLogoRe.png') }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='invoisoLogoRe.png') }}">
+<link rel="icon" type="image/png" sizes="96x96" href="{{ url_for('static', filename='invoisoLogoRe.png') }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='invoisoLogoRe.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='invoisoLogoRe.png') }}">
+
+  <!-- <link rel="icon" type="image/png" href="{{ url_for('static', filename='invoisoLogoRe.png') }}"> -->
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+    }
+    header {
+      background: #18cb96;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    #chatbox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .message {
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 10px;
+      max-width: 70%;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+    .user {
+      background: #18cb96;
+      color: white;
+      align-self: flex-end;
+      margin-left: auto;
+    }
+    .bot {
+      background: #e5e7eb;
+      color: black;
+      align-self: flex-start;
+      margin-right: auto;
+    }
+    .chat-input {
+      display: flex;
+      padding: 15px;
+      background: white;
+      border-top: 1px solid #ddd;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #18cb96;
+      font-size: 14px;
+    }
+    .chat-input button {
+      margin-left: 10px;
+      padding: 12px 20px;
+      background: #18cb96;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chat-input button:hover {
+      background: #16a77b;
+    }
+    footer {
+      background: #f3f4f6;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <header>Welcome {{ username }} | Invi AI Assistant</header>
+
+  <!-- Chat messages -->
+  <div id="chatbox">
+    {% for msg in history %}
+      <div class="message {{ msg.sender }}">
+        {{ msg.text }}
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Input -->
+  <div class="chat-input">
+    <input id="message" placeholder="Ask me something...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <footer>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </footer>
+
+  <script>
+    async function sendMessage() {
+      const inputEl = document.getElementById("message");
+      const input = inputEl.value.trim();
+      if (!input) return;
+
+      // Add user message
+      const userDiv = document.createElement("div");
+      userDiv.className = "message user";
+      userDiv.innerText = input;
+      document.getElementById("chatbox").appendChild(userDiv);
+
+      inputEl.value = "";
+      // Auto scroll after user input for real time effect
+      document.getElementById("chatbox").scrollTop =
+      document.getElementById("chatbox").scrollHeight;
+
+      // Fetch bot response
+      const response = await fetch("/chat_api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: input })
+      });
+      const data = await response.json();
+
+      // Add bot message
+      const botDiv = document.createElement("div");
+      botDiv.className = "message bot";
+      botDiv.innerText = data.reply;
+      document.getElementById("chatbox").appendChild(botDiv);
+
+      // Auto scroll to latest message
+      chatbox.scrollTop = chatbox.scrollHeight;
+
+    }
+
+    
+      document.getElementById("message").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+      e.preventDefault(); // prevent new line
+      sendMessage();
+    }
+  })
+  // Auto scroll to bottom when page loads
+    window.onload = () => {
+      const chatbox = document.getElementById("chatbox");
+      chatbox.scrollTop = chatbox.scrollHeight;
+    };
+  </script>
+</body>
+</html>
