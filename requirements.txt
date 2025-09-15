@@ -4,6 +4,8 @@ Flask-Bcrypt==1.0.1
 Flask-SQLAlchemy==3.1.1
 SQLAlchemy==2.0.34
 pandas
+gunicorn
+
 
 # For MySQL support (remove if using SQLite only)
 pymysql==1.1.1
